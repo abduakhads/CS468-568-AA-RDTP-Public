@@ -33,8 +33,16 @@ CS468-568-AA-RDTP/
 ```
 
 ## Spin Up
-
 ---
+### Option 1: easiest RUN via Docker
+```bash
+chmod +x docker_start.sh
+
+./docker_start.sh 127.0.0.1:5000 127.0.0.1:5001
+
+```
+---
+### Option 2:Local Build and Run need Maven and Java installed
 ```bash
 # Step1
 chmod +x build.sh 
