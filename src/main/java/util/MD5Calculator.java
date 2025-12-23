@@ -39,4 +39,42 @@ public class MD5Calculator {
 		}
 		return sb.toString();
 	}
+
+
+	public static void main(String[] args) {
+		if (args.length != 2) {
+			System.err.println("Usage: java util.MD5Calculator <file1> <file2>");
+			System.exit(2);
+		}
+
+		String path1 = args[0];
+		String path2 = args[1];
+		File file1 = new File(path1);
+		File file2 = new File(path2);
+
+		if (!file1.isFile() || !file2.isFile()) {
+			System.err.println("Both arguments must be existing files.");
+			System.exit(3);
+		}
+
+		try {
+			String md5_1 = calculateMD5(path1);
+			String md5_2 = calculateMD5(path2);
+
+			System.out.println("MD5(" + file1.getPath() + ") = " + md5_1);
+			System.out.println("MD5(" + file2.getPath() + ") = " + md5_2);
+
+			if (md5_1.equals(md5_2)) {
+				System.out.println("Files are identical (same MD5).");
+				System.exit(0);
+			} else {
+				System.out.println("Files differ (different MD5).");
+				System.exit(1);
+			}
+		} catch (IOException | NoSuchAlgorithmException e) {
+			System.err.println("Error calculating MD5: " + e.getMessage());
+			System.exit(4);
+		}
+	}
+
 }

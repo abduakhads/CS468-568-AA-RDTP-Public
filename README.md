@@ -50,8 +50,16 @@ chmod +x run.sh
 # the server should be running already
 ```
 
-## How It Works
+```bash
+# manual checksum checks
 
+# compile first
+mvn compile -DskipTests 
+# run using compiled classes
+java -cp target/classes util.MD5Calculator downloads/test3.6M files/test3.6M
+```
+## How It Works
+[]()
 ---
 ### 1. Connection Establishment
 

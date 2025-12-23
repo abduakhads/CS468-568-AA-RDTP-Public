@@ -185,11 +185,14 @@ public class Connection {
 	}
 
 	private void adjustWindowSize() {
-		double lossRate = this.stats.getRecentPacketLossRate();
-		if (lossRate < 0.01) {
+//		double lossRate = this.stats.getRecentPacketLossRate();
+		double score = this.stats.getScore();
+		if (score > 60) {
+//			logger.info("{} adjust window size - score: {}, current window size: {}", this.name, score, this.currentWindowSize);
 			this.currentWindowSize = Math.min(this.maxWindowSize, this.currentWindowSize + 1);
-		} else if (lossRate > 0.05) {
+		} else if (score < 20) {
             this.currentWindowSize = Math.max(1, this.currentWindowSize / 2); // Cut in half
+//			logger.error("{} clipple window size - score: {}, current window size: {}", this.name, score, this.currentWindowSize);
 		}
 
 	}

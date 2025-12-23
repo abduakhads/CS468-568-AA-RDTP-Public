@@ -20,7 +20,7 @@ import org.slf4j.LoggerFactory;
 public class FileDownloadManager {
 	private static final Logger logger = LoggerFactory.getLogger(FileDownloadManager.class);
 
-    private static final int CHUNK_SIZE = 950; // Leave 50 bytes safety margin for headers
+    private static final int CHUNK_SIZE = 1000; // Leave 50 bytes safety margin for headers
 	private static final int MAX_RETRIES = 10;
 	
 	private final List<Connection> connections;
@@ -104,8 +104,8 @@ public class FileDownloadManager {
 		long currentByte = 1;
 		int chunkCount = 0;
 		
-		while (currentByte < fileSize) {
-			long endByte = Math.min(currentByte + CHUNK_SIZE - 1, fileSize - 1);
+		while (currentByte <= fileSize) {
+			long endByte = Math.min(currentByte + CHUNK_SIZE - 1, fileSize);
 			FileChunk chunk = new FileChunk(currentByte, endByte);
 			allChunks.put(currentByte, chunk);
 			pendingQueue.offer(chunk);
@@ -207,7 +207,7 @@ public class FileDownloadManager {
 				expectedByte = chunk.getEndByte() + 1;
 			}
 			
-			if (expectedByte != fileSize) {
+			if (expectedByte != fileSize + 1 ) {
 				throw new IOException("File size mismatch: expected " + fileSize + ", got " + expectedByte);
 			}
 		}

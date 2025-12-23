@@ -33,3 +33,6 @@ Thumbs.db
 *.class
 *.jar
 !maven-wrapper.jar
+
+files
+files/

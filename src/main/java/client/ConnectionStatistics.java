@@ -140,7 +140,8 @@ public class ConnectionStatistics {
 	
 
 	public synchronized double getScore() {
-		double lossRate = getPacketLossRate();
+//		double lossRate = getPacketLossRate();
+		double lossRate = getRecentPacketLossRate();
 		double throughput = getThroughputMBps();
 		double rtt = getSmoothedRTT();
 
