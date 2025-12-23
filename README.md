@@ -78,6 +78,7 @@ The client creates two UDP connections to the server.
 - incremental chunk requests based on scole
 - Adaptive load balancing
 - Monitors RTT, throughput, loss rate
+- Adjusts sliding window size dynamically (idealWindowSize = (long) ((throughput * (rtt / 1000.0)) / 950) + 5;)
 - Shifts work to faster connection
 ```
 
@@ -93,16 +94,13 @@ The client creates two UDP connections to the server.
 - MD5 checksum calculated and displayed
 ```
 
+
 ### Params
 
 `Connection.java`:
-- `maxWindowSize`: Maximum sliding window size (default: 20)
-- `currentWindowSize`: Initial window size (default: 5)
+- `maxWindowSize`: Maximum sliding window size (default: 100)
+- `currentWindowSize`: Initial window size (default: 10)
 
-`ConnectionStatistics.java`:
-- `MIN_RTO`: Minimum timeout (default: 200ms)
-- `MAX_RTO`: Maximum timeout (default: 3000ms)
-- `INITIAL_RTO`: Starting timeout (default: 1000ms)
 
 `FileDownloadManager.java`:
 - `CHUNK_SIZE`: Bytes per request (default: 1000, max allowed by server)
