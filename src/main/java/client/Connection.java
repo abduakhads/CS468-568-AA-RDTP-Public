@@ -79,7 +79,7 @@ public class Connection {
 	}
 
 	public FileListResponseType getFileList() throws IOException {
-		RequestType request = new RequestType(1, 0, 0L, 0L, (byte[])null);
+		RequestType request = new RequestType(1, 0, 0L, 0L, (byte[]) null);
 		byte[] sendData = request.toByteArray();
 		DatagramPacket sendPacket = new DatagramPacket(sendData, sendData.length, this.serverAddress, this.serverPort);
 		this.socket.send(sendPacket);
@@ -95,7 +95,7 @@ public class Connection {
 	}
 
 	public long getFileSize(int fileId) throws IOException {
-		RequestType request = new RequestType(2, fileId, 0L, 0L, (byte[])null);
+		RequestType request = new RequestType(2, fileId, 0L, 0L, (byte[]) null);
 		byte[] sendData = request.toByteArray();
 		DatagramPacket sendPacket = new DatagramPacket(sendData, sendData.length, this.serverAddress, this.serverPort);
 		this.socket.send(sendPacket);
@@ -111,7 +111,7 @@ public class Connection {
 	}
 
 	public void requestChunk(FileChunk chunk, int fileId) throws IOException {
-		RequestType request = new RequestType(3, fileId, chunk.getStartByte(), chunk.getEndByte(), (byte[])null);
+		RequestType request = new RequestType(3, fileId, chunk.getStartByte(), chunk.getEndByte(), (byte[]) null);
 		byte[] sendData = request.toByteArray();
 		DatagramPacket sendPacket = new DatagramPacket(sendData, sendData.length, this.serverAddress, this.serverPort);
 		chunk.setRequestTime(System.currentTimeMillis());
@@ -123,7 +123,7 @@ public class Connection {
 	}
 
 	private void receiveLoop() {
-		for(byte[] buffer = new byte[1010]; this.running; this.checkTimeouts()) {
+		for (byte[] buffer = new byte[1010]; this.running; this.checkTimeouts()) {
 			try {
 				DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
 				this.socket.receive(packet);
@@ -142,7 +142,7 @@ public class Connection {
 		try {
 			FileDataResponseType response = new FileDataResponseType(Arrays.copyOf(data, length));
 			long startByte = response.getStart_byte();
-			FileChunk chunk = (FileChunk)this.pendingChunks.get(startByte);
+			FileChunk chunk = (FileChunk) this.pendingChunks.get(startByte);
 			if (response.getResponseType() != 3) {
 				logger.warn("{} received error response: {} for chunk at byte {}", new Object[]{this.name, response.getResponseType(), startByte});
 				if (chunk != null) {
@@ -173,7 +173,7 @@ public class Connection {
 		long now = System.currentTimeMillis();
 		long rto = this.stats.getRTO();
 
-		for(FileChunk chunk : this.pendingChunks.values()) {
+		for (FileChunk chunk : this.pendingChunks.values()) {
 			if (now - chunk.getRequestTime() > rto) {
 				this.pendingChunks.remove(chunk.getStartByte());
 				this.stats.recordPacketLost();
@@ -185,17 +185,41 @@ public class Connection {
 	}
 
 	private void adjustWindowSize() {
-//		double lossRate = this.stats.getRecentPacketLossRate();
-		double score = this.stats.getScore();
-		if (score > 60) {
-//			logger.info("{} adjust window size - score: {}, current window size: {}", this.name, score, this.currentWindowSize);
-			this.currentWindowSize = Math.min(this.maxWindowSize, this.currentWindowSize + 1);
-		} else if (score < 20) {
-            this.currentWindowSize = Math.max(1, this.currentWindowSize / 2); // Cut in half
-//			logger.error("{} clipple window size - score: {}, current window size: {}", this.name, score, this.currentWindowSize);
+		double lossRate = this.stats.getPacketLossRate();
+		double throughput = this.stats.getThroughput();
+		double rtt = this.stats.getSmoothedRTT();
+
+		long idealWindowSize = 10; // Default min
+		if (rtt > 0) {
+			// (Bytes/Sec * Seconds) / ChunkSize
+			idealWindowSize = (long) ((throughput * (rtt / 1000.0)) / 950) + 5;
 		}
 
+		// 2. Adjust based on Congestion (Loss)
+		if (lossRate > 0.05) {
+			// CRITICAL: High loss means we are breaking the network.
+			// Cut window in half.
+			this.currentWindowSize = Math.max(1, this.currentWindowSize / 2);
+
+		} else if (lossRate > 0.01) {
+
+		} else {
+			// GREEN LIGHT: No loss.
+			// Grow towards the BDP (Physics Limit).
+			if (this.currentWindowSize < idealWindowSize) {
+				this.currentWindowSize++;
+			} else {
+				// We are at capacity. Only probe occasionally.
+				if (Math.random() < 0.1) this.currentWindowSize++;
+			}
+//			System.out.println("[DEBUG] adjustWindowSize: throughput=" + String.format("%.2f", throughput) + " Bps, rtt=" + String.format("%.2f", rtt) + " ms, idealWindowSize=" + idealWindowSize + " currentWindowSize=" + this.currentWindowSize);
+		}
+
+		// 3. Safety Cap
+		this.currentWindowSize = Math.min(this.maxWindowSize, this.currentWindowSize);
 	}
+
+
 
 	public String getName() {
 		return this.name;
