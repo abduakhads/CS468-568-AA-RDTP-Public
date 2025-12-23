@@ -47,8 +47,8 @@ public class Connection {
 		this.stats = new ConnectionStatistics();
 		this.pendingChunks = new ConcurrentHashMap();
 		this.receivedChunks = new LinkedBlockingQueue();
-		this.maxWindowSize = 20;
-		this.currentWindowSize = 5;
+		this.maxWindowSize = 100; //was 20 and increased to fill bandwidth-delay product.
+		this.currentWindowSize = 10; // Start slightly more aggressive
 		this.running = false;
 		logger.info("{} created - connecting to {}:{}", new Object[]{name, serverIp, serverPort});
 	}
@@ -185,11 +185,11 @@ public class Connection {
 	}
 
 	private void adjustWindowSize() {
-		double lossRate = this.stats.getPacketLossRate();
+		double lossRate = this.stats.getRecentPacketLossRate();
 		if (lossRate < 0.01) {
 			this.currentWindowSize = Math.min(this.maxWindowSize, this.currentWindowSize + 1);
 		} else if (lossRate > 0.05) {
-			this.currentWindowSize = Math.max(3, this.currentWindowSize - 2);
+            this.currentWindowSize = Math.max(1, this.currentWindowSize / 2); // Cut in half
 		}
 
 	}

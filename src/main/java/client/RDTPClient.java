@@ -15,25 +15,10 @@ public class RDTPClient {
 	private final List<Connection> connections = new ArrayList();
 	private final String outputDir = "downloads";
 	private FileDownloadManager.DownloadStats lastDownloadStats;
+    private List<String> serverAddresses;
 
 	public RDTPClient(List<String> serverAddresses) throws Exception {
-		(new File(this.outputDir)).mkdirs();
-		int connNumber = 1;
-
-		for(String address : serverAddresses) {
-			String[] parts = address.split(":");
-			if (parts.length != 2) {
-				throw new IllegalArgumentException("Invalid address format: " + address + " (expected format: ip:port)");
-			}
-
-			String ip = parts[0];
-			int port = Integer.parseInt(parts[1]);
-			Connection conn = new Connection("Connection-" + connNumber, ip, port);
-			this.connections.add(conn);
-			++connNumber;
-		}
-
-		logger.info("RDTP Client initialized with {} connections", this.connections.size());
+        this.serverAddresses = serverAddresses;
 	}
 
 	private boolean downloadFile(int fileId, long fileSize, String outputPath) {
@@ -70,6 +55,19 @@ public class RDTPClient {
 	public void run() {
 		try {
 			while(true) {
+
+                this.connections.clear();
+                int connNumber = 1;
+                for(String address : this.serverAddresses) {
+                    String[] parts = address.split(":");
+                    String ip = parts[0];
+                    int port = Integer.parseInt(parts[1]);
+                    // Set window size to 100 in Connection constructor if you haven't already!
+                    Connection conn = new Connection("Connection-" + connNumber, ip, port);
+                    this.connections.add(conn);
+                    connNumber++;
+                }
+
 				ConsoleUI.displayInfo("\nFetching file list from server...");
 				FileListResponseType fileListResponse = ((Connection)this.connections.get(0)).getFileList();
 				FileDescriptor[] files = fileListResponse.getFileDescriptors();
@@ -91,10 +89,14 @@ public class RDTPClient {
 							String md5 = MD5Calculator.calculateMD5(outputPath);
 							FileDownloadManager.DownloadStats stats = this.lastDownloadStats;
 							ConsoleUI.displaySummary(stats, this.connections, md5);
-							this.shutdown();
+							//this.shutdown(); //makes quit immidealty after donwload
 						} else {
 							ConsoleUI.displayError("Download failed!");
 						}
+                        for(Connection conn : this.connections) {
+                            conn.stop(); // Stops threads and closes sockets
+                        }
+
 					} else {
 						ConsoleUI.displayError("Invalid selection");
 					}

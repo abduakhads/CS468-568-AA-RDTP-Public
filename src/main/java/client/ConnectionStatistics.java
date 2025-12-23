@@ -16,6 +16,11 @@ public class ConnectionStatistics {
 	private double rto;           // Retransmission Timeout
 	private long lastUpdateTime;
 	private double currentThroughput;  // bytes per second
+
+    //for sliding window calculation
+    private int recentPacketsSent = 0;
+    private int recentPacketsLost = 0;
+    private static final int RESET_THRESHOLD = 50; // calc loss every 50 packets
 	
 	// RTT calculation
 	private static final double ALPHA = 0.125;
@@ -57,6 +62,7 @@ public class ConnectionStatistics {
 	
 	public synchronized void recordPacketSent() {
 		totalPacketsSent++;
+        recentPacketsSent++;
 	}
 	
 	public synchronized void recordPacketReceived(int bytes) {
@@ -74,6 +80,7 @@ public class ConnectionStatistics {
 	
 	public synchronized void recordPacketLost() {
 		packetsLost++;
+        recentPacketsLost++;
 	}
 	public synchronized void recordBytesRequested(long bytes) {
 		totalBytesRequested += bytes;
@@ -89,6 +96,19 @@ public class ConnectionStatistics {
 		if (totalBytesRequested == 0) return 1.0;
 		return (double) totalBytesReceived / totalBytesRequested;
 	}
+
+    // New method for decision making
+    public synchronized double getRecentPacketLossRate() {
+        if (recentPacketsSent == 0) return 0.0;
+        double rate = (double) recentPacketsLost / recentPacketsSent;
+
+        // Reset counters if we have enough data sample
+        if (recentPacketsSent > RESET_THRESHOLD) {
+            recentPacketsSent = 0;
+            recentPacketsLost = 0;
+        }
+        return rate;
+    }
 	
 	public synchronized double getThroughput() {
 		return currentThroughput;

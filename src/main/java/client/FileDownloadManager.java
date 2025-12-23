@@ -19,8 +19,8 @@ import org.slf4j.LoggerFactory;
 
 public class FileDownloadManager {
 	private static final Logger logger = LoggerFactory.getLogger(FileDownloadManager.class);
-	
-	private static final int CHUNK_SIZE = 720;  // Max data size per packet
+
+    private static final int CHUNK_SIZE = 950; // Leave 50 bytes safety margin for headers
 	private static final int MAX_RETRIES = 10;
 	
 	private final List<Connection> connections;
@@ -118,30 +118,33 @@ public class FileDownloadManager {
 
 	private void requestLoop() {
 		logger.info("Request loop started");
-		
-		while (!Thread.interrupted() && !completed) {
-			try {
-				for (Connection conn : connections) {
-					while (conn.canAcceptMore() && !pendingQueue.isEmpty()) {
-						FileChunk chunk = pendingQueue.poll();
-						if (chunk != null && !chunk.isReceived()) {
-							try {
-								conn.requestChunk(chunk, fileId);
-							} catch (IOException e) {
-								logger.error("{} failed to request chunk: {}", conn.getName(), e.getMessage());
-								// Put back in queue
-								pendingQueue.offer(chunk);
-							}
-						}
-					}
-				}
-				
-				Thread.sleep(10);  // Small delay
-				
-			} catch (InterruptedException e) {
-				break;
-			}
-		}
+
+        while (!Thread.interrupted() && !completed) {
+            try {
+                boolean workDone = false; // Track if we did anything
+                for (Connection conn : connections) {
+                    while (conn.canAcceptMore() && !pendingQueue.isEmpty()) {
+                        FileChunk chunk = pendingQueue.poll();
+                        if (chunk != null && !chunk.isReceived()) {
+                            try {
+                                conn.requestChunk(chunk, fileId);
+                                workDone = true; // We sent something!
+                            } catch (IOException e) {
+                                logger.error("{} failed to request chunk: {}", conn.getName(), e.getMessage());
+                                pendingQueue.offer(chunk);
+                            }
+                        }
+                    }
+                }
+
+                if (!workDone) {
+                    Thread.sleep(1);
+                }
+
+            } catch (InterruptedException e) {
+                break;
+            }
+        }
 		
 		logger.info("Request loop stopped");
 	}
@@ -237,6 +240,7 @@ public class FileDownloadManager {
 	}
 	
 	public long getDownloadTime() {
+        if (startTime == 0) return 0;
 		if (endTime > 0) {
 			return endTime - startTime;
 		}
