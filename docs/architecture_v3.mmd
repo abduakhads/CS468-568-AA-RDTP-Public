@@ -1,0 +1,92 @@
+flowchart TD
+    %% Styles
+    classDef actor fill:#ffccbc,stroke:#d84315,stroke-width:2px;
+    classDef client fill:#fff9c4,stroke:#fbc02d,stroke-width:2px;
+    classDef manager fill:#e1f5fe,stroke:#01579b,stroke-width:2px;
+    classDef thread fill:#fff3e0,stroke:#e65100,stroke-width:2px,stroke-dasharray: 5 5;
+    classDef storage fill:#f3e5f5,stroke:#4a148c,stroke-width:2px;
+    classDef network fill:#dcedc8,stroke:#558b2f,stroke-width:2px;
+    classDef server fill:#cfd8dc,stroke:#455a64,stroke-width:2px;
+
+    %% 1. User & Client Entry
+    User((User)):::actor
+    subgraph ClientApp [RDTPClient Application]
+        direction TB
+        CLI[ConsoleUI / Main]:::client
+        Setup[Connection Setup &<br>File Selection]:::client
+        MD5[MD5 Verification]:::client
+    end
+
+    %% 2. File Download Manager (The Core)
+    subgraph FDM [FileDownloadManager]
+        direction TB
+
+        %% Data Structures
+        AC[("allChunks<br>(Map)")]:::storage
+        PQ[("pendingQueue<br>(Queue)")]:::storage
+        CC[("completedChunks<br>(Map)")]:::storage
+        FC[("failedChunks<br>(Set)")]:::storage
+
+        %% Threads
+        subgraph T_RL [Thread: Request Loop]
+            RL((Request Logic)):::thread
+        end
+
+        subgraph T_CL [Thread: Collect Loop]
+            CL((Collect Logic)):::thread
+        end
+    end
+
+    %% 3. Connection Layer
+    subgraph ConnLayer [Connection Layer]
+        direction TB
+        subgraph C1_Box ["Connection 1"]
+            C1[Socket IO]:::network
+            C1_Q[("Rx Queue")]:::storage
+        end
+
+        subgraph C2_Box ["Connection 2"]
+            C2[Socket IO]:::network
+            C2_Q[("Rx Queue")]:::storage
+        end
+    end
+
+    %% 4. External Server
+    Server[Remote Server]:::server
+
+    %% Relationships
+
+    %% Startup
+    User --> CLI
+    CLI --> Setup
+    Setup -- "Init (File Size, etc)" --> FDM
+    Setup -- "Create Sockets" --> ConnLayer
+
+    %% FDM Initialization
+    FDM -- "1. Split File" --> AC
+    AC -- "Init" --> PQ
+
+    %% Request Loop
+    PQ -- "2. Poll" --> RL
+    RL -- "3. Request Chunk" --> C1
+    RL -- "3. Request Chunk" --> C2
+
+    %% Network IO
+    C1 <-->|"UDP Packet"| Server
+    C2 <-->|"UDP Packet"| Server
+
+    C1 -- "4. Enqueue Response" --> C1_Q
+    C2 -- "4. Enqueue Response" --> C2_Q
+
+    %% Collect Loop
+    C1_Q -- "5. Poll" --> CL
+    C2_Q -- "5. Poll" --> CL
+
+    CL -- "6a. Success" --> CC
+    CL -- "6b. Retry (Re-queue)" --> PQ
+    CL -- "6c. Fail (Max Retries)" --> FC
+
+    %% Completion
+    CC -.->|"7. Check Complete"| MD5
+    MD5 -->|"8. Finish"| CLI
+
