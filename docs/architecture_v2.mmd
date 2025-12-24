@@ -1,0 +1,61 @@
+flowchart TD
+    %% Styles
+    classDef storage fill:#e1f5fe,stroke:#01579b,stroke-width:2px;
+    classDef thread fill:#fff3e0,stroke:#e65100,stroke-width:2px,stroke-dasharray: 5 5;
+    classDef component fill:#f3e5f5,stroke:#4a148c,stroke-width:2px;
+
+    subgraph FDM [FileDownloadManager]
+        direction TB
+
+        %% Data Structures
+        PQ[("pendingQueue<br>(ConcurrentLinkedQueue)")]:::storage
+        CC[("completedChunks<br>(ConcurrentHashMap)")]:::storage
+        FC[("failedChunks<br>(Set)")]:::storage
+        AC[("allChunks<br>(Map)")]:::storage
+
+        %% Threads
+        subgraph T_RL [Thread: Request Loop]
+            RL((RequestLoop Logic)):::thread
+        end
+
+        subgraph T_CL [Thread: Collect Loop]
+            CL((CollectLoop Logic)):::thread
+        end
+    end
+
+    subgraph C1 ["Connection 1 (Port 5000)"]
+        direction TB
+        C1_Socket[Socket / Network IO]:::component
+        C1_RC[("receivedChunks<br>(Queue)")]:::storage
+    end
+
+    subgraph C2 ["Connection 2 (Port 5001)"]
+        direction TB
+        C2_Socket[Socket / Network IO]:::component
+        C2_RC[("receivedChunks<br>(Queue)")]:::storage
+    end
+
+    %% Initialization
+    AC -.->|"1. Initialize"| PQ
+
+    %% Request Loop Flow
+    PQ -- "2. poll()" --> RL
+    RL -- "3. conn.requestChunk()" --> C1_Socket
+    RL -- "3. conn.requestChunk()" --> C2_Socket
+
+    %% Connection Internal Flow
+    C1_Socket -.->|"4. Download & Enqueue"| C1_RC
+    C2_Socket -.->|"4. Download & Enqueue"| C2_RC
+
+    %% Collect Loop Flow
+    C1_RC -- "5. poll()" --> CL
+    C2_RC -- "5. poll()" --> CL
+
+    %% Collect Loop Logic
+    CL -- "6a. Success" --> CC
+    CL -- "6b. Retry (count <= MAX)" --> PQ
+    CL -- "6c. Fail (count > MAX)" --> FC
+
+    %% Completion Check
+    CC -.->|"7. Check Size"| AC
+

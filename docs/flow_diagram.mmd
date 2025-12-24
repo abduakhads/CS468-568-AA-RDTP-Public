@@ -1,0 +1,35 @@
+sequenceDiagram
+    actor User
+    participant Client as RDTPClient
+    participant Manager as FileDownloadManager
+    participant Conn as Connection (Pool)
+    participant Server as Remote Server
+
+    User->>Client: Run Application
+    Client->>Conn: Connect & Get File List
+    Conn->>Server: Request File List
+    Server-->>Conn: Return File List
+    Conn-->>Client: List of Files
+    Client->>User: Display Files
+
+    User->>Client: Select File
+    Client->>Conn: Get File Size
+    Conn->>Server: Request Size
+    Server-->>Conn: Return Size
+
+    Client->>Manager: Start Download(FileID, Size)
+    activate Manager
+    Manager->>Manager: Create Chunks (1000 bytes)
+
+    loop Download Loop
+        Manager->>Conn: Request Chunk(Start, End)
+        Conn->>Server: UDP Request
+        Server-->>Conn: UDP Data
+        Conn-->>Manager: Chunk Received
+    end
+
+    Manager->>Manager: Assemble File
+    Manager-->>Client: Download Complete
+    deactivate Manager
+
+    Client->>User: Show Success & MD5
