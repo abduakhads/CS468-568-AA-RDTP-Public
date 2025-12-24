@@ -1,0 +1,49 @@
+<mxfile host="drawio-plugin" modified="2025-12-24T09:16:46.421Z" agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36" version="22.1.22" etag="12kQ_mURvJiPrjZdsjPz" type="embed">
+  <diagram id="jLGJMMqssOsOjkolkFmS" name="Page-1">
+    <mxGraphModel dx="3841" dy="848" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" background="none" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="node1" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;Connection&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- socket: DatagramSocket&lt;br/&gt;- serverPort: int&lt;br/&gt;- name: String&lt;br/&gt;- stats: ConnectionStatistics&lt;br/&gt;- currentWindowSize: int&lt;br/&gt;- running: boolean&lt;br/&gt;- serverAddress: InetAddress&lt;br/&gt;- pendingChunks: Map&amp;lt;Long, FileChunk&amp;gt;&lt;br/&gt;- receiverThread: Thread&lt;br/&gt;- receivedChunks: BlockingQueue&amp;lt;FileChunk&amp;gt;&lt;br/&gt;- maxWindowSize: int&lt;br/&gt;- logger: Logger&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="-991" y="641" width="404" height="406" as="geometry" />
+        </mxCell>
+        <mxCell id="node7" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ConnectionStatistics&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- BETA: double&lt;br/&gt;- ALPHA: double&lt;br/&gt;- MIN_RTO: long&lt;br/&gt;- recentPacketsLost: int&lt;br/&gt;- recentPacketsSent: int&lt;br/&gt;- INITIAL_RTO: long&lt;br/&gt;- currentThroughput: double&lt;br/&gt;- lastUpdateTime: long&lt;br/&gt;- smoothedRTT: double&lt;br/&gt;- rto: double&lt;br/&gt;- totalBytesReceived: long&lt;br/&gt;- totalBytesRequested: long&lt;br/&gt;- totalPacketsReceived: int&lt;br/&gt;- packetsLost: int&lt;br/&gt;- RESET_THRESHOLD: int&lt;br/&gt;- rttVariance: double&lt;br/&gt;- K: double&lt;br/&gt;- MAX_RTO: long&lt;br/&gt;- totalPacketsSent: int&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="-931" y="1167" width="334" height="624" as="geometry" />
+        </mxCell>
+        <mxCell id="node5" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ConsoleUI&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- YELLOW: String&lt;br/&gt;- BOLD: String&lt;br/&gt;- RESET: String&lt;br/&gt;- GREEN: String&lt;br/&gt;- CYAN: String&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="9" y="1178" width="179" height="196" as="geometry" />
+        </mxCell>
+        <mxCell id="node2" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;FileChunk&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- startByte: long&lt;br/&gt;- endByte: long&lt;br/&gt;- data: byte[]&lt;br/&gt;- retryCount: int&lt;br/&gt;- requestTime: long&lt;br/&gt;- received: boolean&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="-929" y="296" width="281" height="234" as="geometry" />
+        </mxCell>
+        <mxCell id="node10" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;FileDataResponseType&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;/&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="-1700" y="1012" width="286" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="node9" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;FileDescriptor&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- file_id: int&lt;br/&gt;- file_name: String&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="-360" y="258" width="196" height="114" as="geometry" />
+        </mxCell>
+        <mxCell id="node4" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;FileDownloadManager&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- fileSize: long&lt;br/&gt;- fileId: int&lt;br/&gt;- failedChunks: Set&amp;lt;Long&amp;gt;&lt;br/&gt;- outputPath: String&lt;br/&gt;- pendingQueue: Queue&amp;lt;FileChunk&amp;gt;&lt;br/&gt;- endTime: long&lt;br/&gt;- MAX_RETRIES: int&lt;br/&gt;- connections: List&amp;lt;Connection&amp;gt;&lt;br/&gt;- startTime: long&lt;br/&gt;- allChunks: Map&amp;lt;Long, FileChunk&amp;gt;&lt;br/&gt;- CHUNK_SIZE: int&lt;br/&gt;- completedChunks: Map&amp;lt;Long, FileChunk&amp;gt;&lt;br/&gt;- logger: Logger&lt;br/&gt;- completed: boolean&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="-429" y="562" width="437" height="478" as="geometry" />
+        </mxCell>
+        <mxCell id="node0" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;FileListResponseType&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- files: FileDescriptor[]&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="-1520" y="400" width="273" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="node11" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;FileSizeResponseType&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- fileSize: long&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="-1520" y="530" width="281" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="node6" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;MD5Calculator&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;/&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="-365" y="1461" width="203" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="node12" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;RDTPClient&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- logger: Logger&lt;br/&gt;- lastDownloadStats: DownloadStats&lt;br/&gt;- outputDir: String&lt;br/&gt;- connections: List&amp;lt;Connection&amp;gt;&lt;br/&gt;- serverAddresses: List&amp;lt;String&amp;gt;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="-429" y="1178" width="331" height="196" as="geometry" />
+        </mxCell>
+        <mxCell id="node3" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;RequestType&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- data: byte[]&lt;br/&gt;- end_byte: long&lt;br/&gt;- file_id: int&lt;br/&gt;- start_byte: long&lt;br/&gt;- requestType: int&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="-1314" y="1198" width="203" height="226" as="geometry" />
+        </mxCell>
+        <mxCell id="node8" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ResponseType&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ MAX_DATA_SIZE: int&lt;br/&gt;+ MAX_RESPONSE_SIZE: int&lt;br/&gt;- file_id: int&lt;br/&gt;- responseType: int&lt;br/&gt;# start_byte: long&lt;br/&gt;# end_byte: long&lt;br/&gt;# data: byte[]&lt;br/&gt;+ HEADER_SIZE: int&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="-1336" y="723" width="254" height="286" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

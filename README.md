@@ -1,6 +1,48 @@
 # RDTP Client
 CS468-568-AA Project 2
 
+<p align="center">
+  <img src="./docs/4.png" alt="Architecture Diagram" />
+</p>
+
+## Flow Diagram
+```mermaid
+sequenceDiagram
+    actor User
+    participant Client as RDTPClient
+    participant Manager as FileDownloadManager
+    participant Conn as Connection (Pool)
+    participant Server as Remote Server
+
+    User->>Client: Run Application
+    Client->>Conn: Connect & Get File List
+    Conn->>Server: Request File List
+    Server-->>Conn: Return File List
+    Conn-->>Client: List of Files
+    Client->>User: Display Files
+
+    User->>Client: Select File
+    Client->>Conn: Get File Size
+    Conn->>Server: Request Size
+    Server-->>Conn: Return Size
+
+    Client->>Manager: Start Download(FileID, Size)
+    activate Manager
+    Manager->>Manager: Create Chunks (1000 bytes)
+
+    loop Download Loop
+        Manager->>Conn: Request Chunk(Start, End)
+        Conn->>Server: UDP Request
+        Server-->>Conn: UDP Data
+        Conn-->>Manager: Chunk Received
+    end
+
+    Manager->>Manager: Assemble File
+    Manager-->>Client: Download Complete
+    deactivate Manager
+
+    Client->>User: Show Success & MD5
+```
 
 ## Structure
 
@@ -113,4 +155,5 @@ The client creates two UDP connections to the server.
 `FileDownloadManager.java`:
 - `CHUNK_SIZE`: Bytes per request (default: 1000, max allowed by server)
 - `MAX_RETRIES`: Maximum retry attempts (default: 10)
+
 

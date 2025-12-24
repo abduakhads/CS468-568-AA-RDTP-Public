@@ -152,3 +152,106 @@ Connection Statistics:
 ======================================================================
 
 ```
+
+## flow
+
+```mermaid
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial",
+    "primaryColor": "#0ea5a4",
+    "edgeLabelBackground":"#ffffff",
+    "clusterBkg":"#f8fafc",
+    "secondaryColor":"#f59e0b",
+    "tertiaryColor":"#6366f1",
+    "lineColor":"#334155",
+    "background":"#ffffff",
+    "nodeBorder":"#1f2937",
+    "nodeTextColor":"#0f172a"
+  }
+}}%%
+flowchart TD
+%% improved styles and classes
+    classDef actor fill:#FFF1E6,stroke:#FF7043,stroke-width:2px,rx:8px,stroke-linecap:round;
+    classDef client fill:#FFFBEB,stroke:#F59E0B,stroke-width:2px,rx:8px;
+    classDef manager fill:#E8F8FF,stroke:#0284C7,stroke-width:2px,rx:8px;
+    classDef thread fill:#FFF7ED,stroke:#FB923C,stroke-width:2px,stroke-dasharray:5 5,rx:6px;
+    classDef storage fill:#F5F3FF,stroke:#7C3AED,stroke-width:2px,rx:8px;
+    classDef network fill:#F0FDF4,stroke:#166534,stroke-width:2px,rx:8px;
+    classDef server fill:#F1F5F9,stroke:#374151,stroke-width:2px,rx:10px,stroke-dasharray: 2 2;
+
+%% Nodes: keep original labels and flow, add icons (Font Awesome or fallbacks)
+    User(["<i class='fa fa-user' aria-hidden='true'></i><br/><b>User</b><br/><small>Actor</small>"]):::actor
+
+    subgraph ClientApp [RDTPClient Application]
+        direction TB
+        CLI(["<i class='fa fa-terminal'></i><br/><b>ConsoleUI / Main</b>"]):::client
+        Setup(["<i class='fa fa-cog'></i><br/><b>Connection Setup</b><br/><small>File selection, init</small>"]):::client
+        MD5(["<i class='fa fa-check-circle'></i><br/><b>MD5 Verification</b>"]):::client
+    end
+
+    subgraph FDM [FileDownloadManager]
+        direction TB
+        AC(["<b>allChunks<br/>(Map)</b>"]):::storage
+        PQ(["<b>pendingQueue<br/>(Queue)</b>"]):::storage
+        CC(["<b>completedChunks<br/>(Map)</b>"]):::storage
+        FC(["<b>failedChunks<br/>(Set)</b>"]):::storage
+
+        subgraph T_RL [Thread: Request Loop]
+            RL(["<i class='fa fa-play-circle'></i><br/><b>Request Logic</b>"]):::thread
+        end
+
+        subgraph T_CL [Thread: Collect Loop]
+            CL(["<i class='fa fa-inbox'></i><br/><b>Collect Logic</b>"]):::thread
+        end
+    end
+
+    subgraph ConnLayer [Connection Layer]
+        direction TB
+        subgraph C1_Box ["Connection 1"]
+            C1(["<i class='fa fa-plug'></i><br/><b>Socket IO</b>"]):::network
+            C1_Q(["<b>Rx Queue</b>"]):::storage
+        end
+
+        subgraph C2_Box ["Connection 2"]
+            C2(["<i class='fa fa-plug'></i><br/><b>Socket IO</b>"]):::network
+            C2_Q(["<b>Rx Queue</b>"]):::storage
+        end
+    end
+
+    Server(["<i class='fa fa-server'></i><br/><b>Remote Server</b>"]):::server
+
+%% Relationships / flow (semantics unchanged)
+    User -->|starts| CLI
+    CLI --> Setup
+    Setup -- "Init (File size, metadata)" --> FDM
+    Setup -- "Create sockets" --> ConnLayer
+
+    FDM -- "1. Split file into chunks" --> AC
+    AC -- "Init chunks ->" --> PQ
+
+    PQ -- "2. Poll pendingQueue" --> RL
+    RL -- "3. Request chunk ->" --> C1
+    RL -- "3. Request chunk ->" --> C2
+
+    C1 <-->|"UDP Packet"| Server
+    C2 <-->|"UDP Packet"| Server
+
+    C1 -- "4. Enqueue response" --> C1_Q
+    C2 -- "4. Enqueue response" --> C2_Q
+
+    C1_Q -- "5. Poll responses" --> CL
+    C2_Q -- "5. Poll responses" --> CL
+
+    CL -- "6a. Success" --> CC
+    CL -- "6b. Retry (re-queue)" --> PQ
+    CL -- "6c. Fail (max retries)" --> FC
+
+    CC -.->|"7. Check complete"| MD5
+    MD5 -->|"8. Finish"| CLI
+
+%% Edge styles for better readability
+    linkStyle default stroke:#94A3B8,stroke-width:2px,fill:none
+    linkStyle 2 stroke-dasharray: 4 2
+```
